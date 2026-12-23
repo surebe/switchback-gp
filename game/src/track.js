@@ -26,8 +26,14 @@ export function buildTrack(track, weather) {
   const tail = 40; for (let i = 0; i < tail; i++) push(0, -y / tail, SEGMENTS[2]);
   segs.forEach((s, i) => { s.z = i * SEG_LEN;
     if (i % 47 === 20) s.itemBox = true;                       // item pickup rows
-    if (i % 9 === 4) s.sprites.push({ kind: ['tree','sign','lamp','banner','stand'][Math.floor(rnd() * 5)],
-      offset: (rnd() < 0.5 ? -1 : 1) * (1.6 + rnd() * 2.4), seed: rnd() });
+    const kinds = ['tree','banner','lamp','board','flag','sign','tree','banner'];
+    if (i % 4 === 1) s.sprites.push({ kind: kinds[Math.floor(rnd() * kinds.length)],
+      offset: -(1.5 + rnd() * 0.85), seed: rnd() });
+    if (i % 4 === 3) s.sprites.push({ kind: kinds[Math.floor(rnd() * kinds.length)],
+      offset: 1.5 + rnd() * 0.85, seed: rnd() });
+    if (i < 76 && i % 16 === 8) s.sprites.push({ kind: 'stand', offset: -2.15, seed: rnd() });
+    if (i < 76 && i % 16 === 14) s.sprites.push({ kind: 'stand', offset: 2.15, seed: rnd() });
+    if (i % 24 === 18) s.sprites.push({ kind: 'board', offset: i % 48 === 18 ? -1.9 : 1.9, seed: rnd() });
     if (i % 61 === 30) s.gantry = true; });
   return { segments: segs, length: segs.length * SEG_LEN };
 }

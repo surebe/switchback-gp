@@ -28,12 +28,26 @@ export function drawAtlas(ctx, W, H, state) {
     ctx.fillStyle = sel ? 'rgba(255,209,102,.95)' : 'rgba(12,14,26,.85)';
     rr(ctx, x, y, cw, ch, 12); ctx.fill();
     ctx.strokeStyle = sel ? '#fff' : 'rgba(255,255,255,.35)'; ctx.lineWidth = sel ? 3.5 : 1.5; ctx.stroke();
-    const rnd = mulberry(t.seed); const wob = Array.from({length: 14}, () => 0.62 + rnd() * 0.55);
-    ctx.strokeStyle = sel ? '#c1121f' : '#7bf1ff'; ctx.lineWidth = 3.5; ctx.beginPath();
-    for (let s = 0; s <= 14; s++) { const a = s / 14 * Math.PI * 2, rad = wob[s % 14];
-      const px = x + cw / 2 + Math.cos(a) * 52 * rad, py = y + 36 + Math.sin(a) * 25 * rad;
-      s ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-    ctx.stroke();
+    const rnd = mulberry(t.seed); const wob = Array.from({length: 16}, () => 0.6 + rnd() * 0.58);
+    const shape = i % 6, pts = [];
+    for (let s = 0; s < 32; s++) { const a = s / 32 * Math.PI * 2;
+      const w2 = wob[Math.floor(s / 2) % 16];
+      let px, py;
+      if (shape === 0) { px = Math.cos(a) * 56 * w2; py = Math.sin(a) * 27 * w2; }              // blob loop
+      else if (shape === 1) { px = Math.sin(a) * 58; py = Math.sin(a) * Math.cos(a) * 52; }      // figure eight
+      else if (shape === 2) { const r2 = 0.72 + 0.34 * Math.cos(a * 3 + t.seed);
+        px = Math.cos(a) * 54 * r2; py = Math.sin(a) * 30 * r2; }                               // trefoil
+      else if (shape === 3) { px = Math.cos(a) * 58; py = Math.sin(a) * (15 + 13 * Math.cos(a)); } // kidney
+      else if (shape === 4) { const r2 = 0.66 + 0.4 * Math.abs(Math.sin(a * 2 + 0.6));
+        px = Math.cos(a) * 55 * r2; py = Math.sin(a) * 29 * r2; }                               // peanut
+      else { px = Math.cos(a) * 50 * w2 + Math.sin(a * 2) * 12; py = Math.sin(a) * 28 * w2; }    // switchback
+      pts.push([x + cw / 2 + px, y + 38 + py]); }
+    ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    for (let s = 0; s < 32; s++) { const a2 = pts[s], b2 = pts[(s + 1) % 32];
+      ctx.strokeStyle = (s >= 5 && s < 11) ? '#ff4757' : (sel ? '#c1121f' : '#7bf1ff');
+      ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); }
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 4, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#14151d'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = sel ? '#14151d' : '#fff'; ctx.textAlign = 'center';
     fitFont(ctx, t.name, 14, cw - 12); ctx.fillText(t.name, x + cw / 2, y + 88);
     ctx.fillStyle = sel ? '#5a4300' : '#9fb3c8';
@@ -41,14 +55,14 @@ export function drawAtlas(ctx, W, H, state) {
     ctx.fillText(`${t.cup} · ${t.corners} corners`, x + cw / 2, y + ch - 10); });
   // loadout + weather selectors
   const y = 112 + 3 * 126 + 4;
-  panel(ctx, 18, y, 800, 128, 'LOADOUT — 36 KARTS (← →)');
+  panel(ctx, 18, y, 800, 142, 'LOADOUT — 36 KARTS (← →)');
   LOADOUTS.forEach((l, i) => { const x = 42 + (i % 18) * 43, yy = y + 50 + Math.floor(i / 18) * 40;
     if (l.id === config.loadout.id) { ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x, yy, 19, 0, 7); ctx.fill(); }
     drawKart(ctx, x, yy + 4, 34, { ...l, id: l.id }); });
   ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
-  const loadLine = `${config.loadout.name} · ${config.loadout.driver} — SPD ${config.loadout.speed} ACC ${config.loadout.accel} GRIP ${config.loadout.grip} WGT ${config.loadout.weight}`;
-  fitFont(ctx, loadLine, 19, 764); ctx.fillText(loadLine, 36, y + 122);
-  panel(ctx, 834, y, 428, 128, 'WEATHER — 8 (↑ ↓)');
+  const loadLine = `${config.loadout.chassis} · ${config.loadout.driver} — SPD ${config.loadout.speed} ACC ${config.loadout.accel} GRIP ${config.loadout.grip} WGT ${config.loadout.weight}`;
+  fitFont(ctx, loadLine, 19, 764); ctx.fillText(loadLine, 36, y + 130);
+  panel(ctx, 834, y, 428, 142, 'WEATHER — 8 (↑ ↓)');
   WEATHERS.forEach((wth, i) => { const x = 850 + (i % 4) * 104, yy = y + 40 + Math.floor(i / 4) * 37;
     ctx.fillStyle = wth.id === config.weather.id ? '#ffd166' : 'rgba(255,255,255,.14)';
     rr(ctx, x, yy, 96, 32, 9); ctx.fill();
@@ -57,7 +71,7 @@ export function drawAtlas(ctx, W, H, state) {
     wrap(ctx, wth.name, x + 48, yy + 14, 90, 13); });
   ctx.fillStyle = '#cdd3e0'; ctx.textAlign = 'left';
   fitFont(ctx, `${config.weather.blurb} · grip −${config.weather.gripLoss}`, 15, 396, 700);
-  ctx.fillText(`${config.weather.blurb} · grip −${config.weather.gripLoss}`, 850, y + 121);
+  ctx.fillText(`${config.weather.blurb} · grip −${config.weather.gripLoss}`, 850, y + 130);
   ctx.fillStyle = '#fff'; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center';
   ctx.fillText(`ENTER race ${config.track.name} · A atlas · L ledger · arrows choose`, W / 2, H - 14);
 }
@@ -107,9 +121,9 @@ export function drawFinish(ctx, W, H, state) {
     ctx.fillStyle = '#14151d'; ctx.font = '900 54px system-ui'; ctx.textAlign = 'center';
     ctx.fillText(n, x, y - 18); });
   const podium = result.podium;
-  drawKart(ctx, 330, 344, 178, podium[0].kart, { boost: true });
-  drawKart(ctx, 150, 424, 128, podium[1].kart);
-  drawKart(ctx, 510, 448, 120, podium[2].kart);
+  drawKart(ctx, 330, 344, 178, podium[0].kart, { boost: true, number: 1 });
+  drawKart(ctx, 150, 424, 128, podium[1].kart, { number: 2 });
+  drawKart(ctx, 510, 448, 120, podium[2].kart, { number: 3 });
   const namePill = (txt, cx, cy, size) => { fitFont(ctx, txt, size, 210);
     const tw = ctx.measureText(txt).width;
     ctx.fillStyle = 'rgba(10,12,24,.82)'; rr(ctx, cx - tw / 2 - 12, cy - size - 6, tw + 24, size + 14, 10); ctx.fill();

@@ -83,7 +83,7 @@ export const CORNERS = [];
 for (let i = 0; i < 123; i++) CORNERS.push({ id: i, name: `${CORNER_A[i % 12]} ${CORNER_B[(i * 7) % 10]} ${Math.floor(i / 12) + 1}`,
   track: i % 24, apex: ['late','early','double','blind','banked','off-camber'][i % 6] });
 const FAULT_DEFS = [
- ['Segment 4 flipped uphill','Take the risky shortcut','−4s, tyres shredded','Pit for items','fresh item, +2s','Safe line','steady, no gain'],
+ ['Segment 4 flipped uphill','Risky shortcut','−4s, grip down','Pit for items','fresh item, +2s','Safe line','steady, no gain'],
  ['Hairpin now runs backwards','Dive inside blind','gain 2 places or spin','Follow the leader','learn the line, +1s','Brake early','safe, lose 1 place'],
  ['Carousel crank jammed','Force the crank','flip it your way, −3s','Call the pit crew','repaired, +3s','Race it as-is','no change, hard lap'],
  ['Rain on the flipped paint','Drift the paint','boost if it sticks','Grip item now','safe and quick','Crawl the corner','+4s, no spin'],

@@ -50,13 +50,32 @@ function presetRaceShot() {
   state.flipsSurvived = 1; state.lap = 2; state.raceTime = 74.6; state.bestLap = 71.2;
   state.flippedNames = flipped.map(f => `SEG ${Math.floor(f.segment / 40) + 2} ${f.layout}`).join(' · ');
   state.fault = FAULTS[0]; state.phase = 'decision';
-  state.player.z = SEG_LEN * 6; state.player.x = 0.12; state.player.speed = 5200;
-  state.player.item = ITEMS[16]; state.player.boost = 0.6; state.player.progress = state.track.length + SEG_LEN * 6;
-  state.rivals.forEach((r, i) => { r.z = SEG_LEN * (12.5 + Math.floor(i / 2) * 4.4);
-    r.x = i % 2 ? 0.48 : -0.48; r.speed = 5400; r.progress = state.track.length + SEG_LEN * 6 + (2 - i) * 520;
+  state.player.z = SEG_LEN * 5; state.player.x = 0.05; state.player.speed = 9800;
+  state.player.item = ITEMS[16]; state.player.boost = 0.6;
+  const base = state.track.length + SEG_LEN * 5;
+  state.player.progress = base + 1800;  // P3, gaps in whole tenths
+  // Visual grid matches standings exactly: P1/P2 ahead under the gantry,
+  // P4/P5 flanking just ahead, the rest of the field far up the flipped ramp.
+  const slots = [[15.2, -0.12], [16.4, 0.02], [17.2, 0.55], [12.2, -0.58]];
+  state.rivals.forEach((r, i) => {
+    if (i < 4) { r.z = SEG_LEN * slots[i][0]; r.x = slots[i][1]; }
+    else { r.z = SEG_LEN * (36 + (i - 4) * 2.4); r.x = (i % 2 ? 0.34 : -0.34); }
+    r.speed = 9600;
+    r.progress = base + (i === 0 ? 3600 : i === 1 ? 2700 : 900 - (i - 2) * 900);
     r.segIndex = segmentAt(state.track, r.z).index; r.boost = i === 1 ? 1 : 0; });
-  state.banner = ['LAP 2 — SEGMENTS FLIPPED!', 'hairpin now runs uphill · route redrawn on the minimap'];
-  state.track.segments[17].gantry = true; state.track.segments[17].flipped = true;
+  state.banner = ['LAP 2 — SEGMENTS FLIPPED!', 'hairpin now runs uphill · old route ✕ · new route on the minimap'];
+  // The flip is physical: checker line, item row, gantry, then the road
+  // climbs a magenta ramp bending the opposite way (chevron paint).
+  const segs = state.track.segments;
+  segs[10].checker = true;
+  segs[19].itemBox = true; segs[30].gantry = false;
+  for (const i of [11, 12, 13, 15, 16]) segs[i].sprites = segs[i].sprites.filter(sp => sp.offset < 0);
+  segs[20].gantry = true; segs[20].flipped = true;
+  for (let i = 17; i <= 48; i++) { const s = segs[i]; s.flipped = true;
+    if (i >= 21) s.curve = -1.15;
+    const t = i <= 33 ? Math.max(0, (i - 18) / 15) : Math.max(0, 1 - (i - 33) / 15);
+    const t2 = i < 33 ? Math.max(0, (i - 17) / 15) : Math.max(0, 1 - (i - 32) / 15);
+    s.y1 = t * 1150; s.y2 = t2 * 1150; }
   state.bannerT = 99; updateStandings();
 }
 function presetFinish() {
