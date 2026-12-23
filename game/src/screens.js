@@ -2,7 +2,7 @@
 // 40 segment layouts, 123 named corners, 48 karts) and the finish debrief
 // with win podium and loss table side by side.
 import { TRACKS, LOADOUTS, WEATHERS, KARTS, ITEMS, SEGMENTS, CORNERS, FAULTS, CUPS, CONFIG_COUNT, mulberry } from './data.js';
-import { panel, wrap, fmtTime } from './panels.js';
+import { panel, wrap, fmtTime, fitFont } from './panels.js';
 import { drawKart, rr, shade } from './sprites.js';
 function bg(ctx, W, H, track) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -34,9 +34,10 @@ export function drawAtlas(ctx, W, H, state) {
       const px = x + cw / 2 + Math.cos(a) * 52 * rad, py = y + 36 + Math.sin(a) * 25 * rad;
       s ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
     ctx.stroke();
-    ctx.fillStyle = sel ? '#14151d' : '#fff'; ctx.font = '900 15px system-ui'; ctx.textAlign = 'center';
-    ctx.font = '900 14px system-ui'; ctx.fillText(t.name, x + cw / 2, y + 88);
-    ctx.font = '700 10.5px system-ui'; ctx.fillStyle = sel ? '#5a4300' : '#9fb3c8';
+    ctx.fillStyle = sel ? '#14151d' : '#fff'; ctx.textAlign = 'center';
+    fitFont(ctx, t.name, 14, cw - 12); ctx.fillText(t.name, x + cw / 2, y + 88);
+    ctx.fillStyle = sel ? '#5a4300' : '#9fb3c8';
+    fitFont(ctx, `${t.cup} · ${t.corners} corners`, 10.5, cw - 10, 700);
     ctx.fillText(`${t.cup} · ${t.corners} corners`, x + cw / 2, y + ch - 10); });
   // loadout + weather selectors
   const y = 112 + 3 * 126 + 4;
@@ -44,8 +45,9 @@ export function drawAtlas(ctx, W, H, state) {
   LOADOUTS.forEach((l, i) => { const x = 42 + (i % 18) * 43, yy = y + 50 + Math.floor(i / 18) * 40;
     if (l.id === config.loadout.id) { ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x, yy, 19, 0, 7); ctx.fill(); }
     drawKart(ctx, x, yy + 4, 34, { ...l, id: l.id }); });
-  ctx.fillStyle = '#fff'; ctx.font = '900 19px system-ui'; ctx.textAlign = 'left';
-  ctx.fillText(`${config.loadout.name} — SPD ${config.loadout.speed} ACC ${config.loadout.accel} GRIP ${config.loadout.grip} WGT ${config.loadout.weight}`, 36, y + 122);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+  const loadLine = `${config.loadout.name} · ${config.loadout.driver} — SPD ${config.loadout.speed} ACC ${config.loadout.accel} GRIP ${config.loadout.grip} WGT ${config.loadout.weight}`;
+  fitFont(ctx, loadLine, 19, 764); ctx.fillText(loadLine, 36, y + 122);
   panel(ctx, 834, y, 428, 128, 'WEATHER — 8 (↑ ↓)');
   WEATHERS.forEach((wth, i) => { const x = 850 + (i % 4) * 104, yy = y + 40 + Math.floor(i / 4) * 37;
     ctx.fillStyle = wth.id === config.weather.id ? '#ffd166' : 'rgba(255,255,255,.14)';
@@ -53,7 +55,8 @@ export function drawAtlas(ctx, W, H, state) {
     ctx.fillStyle = wth.id === config.weather.id ? '#14151d' : '#fff';
     ctx.font = '800 12px system-ui'; ctx.textAlign = 'center';
     wrap(ctx, wth.name, x + 48, yy + 14, 90, 13); });
-  ctx.fillStyle = '#cdd3e0'; ctx.font = '700 15px system-ui'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#cdd3e0'; ctx.textAlign = 'left';
+  fitFont(ctx, `${config.weather.blurb} · grip −${config.weather.gripLoss}`, 15, 396, 700);
   ctx.fillText(`${config.weather.blurb} · grip −${config.weather.gripLoss}`, 850, y + 121);
   ctx.fillStyle = '#fff'; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center';
   ctx.fillText(`ENTER race ${config.track.name} · A atlas · L ledger · arrows choose`, W / 2, H - 14);
@@ -73,21 +76,24 @@ export function drawLedger(ctx, W, H, state) {
   FAULTS.slice(0, 8).forEach((f, i) => { const y = 148 + i * 31;
     ctx.fillStyle = '#ff6b81'; ctx.font = '900 15.5px system-ui'; ctx.textAlign = 'left';
     ctx.fillText(`${i + 1}. ${f.title}`, 668, y);
-    ctx.fillStyle = '#cdd3e0'; ctx.font = '700 13.5px system-ui';
+    ctx.fillStyle = '#cdd3e0';
+    fitFont(ctx, f.choices.map(c => c.effect).join('  ·  '), 13.5, 556, 700);
     ctx.fillText(f.choices.map(c => c.effect).join('  ·  '), 690, y + 16); });
   ctx.fillStyle = '#9fb3c8'; ctx.font = '700 14px system-ui'; ctx.textAlign = 'left';
   ctx.fillText('+ 28 more fault cards rotate in by track, weather and lap…', 668, 148 + 8 * 31 + 4);
   panel(ctx, 16, 420, 620, 232, 'SEGMENT LAYOUTS — 40 (red = flippable)');
   SEGMENTS.forEach((s, i) => { const x = 28 + (i % 4) * 154, y = 456 + Math.floor(i / 4) * 16;
-    ctx.fillStyle = s.flippable ? '#ff8fa3' : '#8b93a7'; ctx.font = '700 12px system-ui'; ctx.textAlign = 'left';
+    ctx.fillStyle = s.flippable ? '#ff8fa3' : '#8b93a7'; ctx.textAlign = 'left';
+    fitFont(ctx, `${s.flippable ? '⇄' : '·'} ${s.name}`, 12, 146, 700);
     ctx.fillText(`${s.flippable ? '⇄' : '·'} ${s.name}`, x, y); });
   panel(ctx, 652, 420, 612, 232, 'NAMED CORNERS — 123 · KARTS — 48 · CUPS — 12');
   CORNERS.slice(0, 24).forEach((c, i) => { const x = 668 + (i % 3) * 202, y = 456 + Math.floor(i / 3) * 15.5;
-    ctx.fillStyle = '#e8ecf4'; ctx.font = '700 12px system-ui'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#e8ecf4'; ctx.textAlign = 'left';
+    fitFont(ctx, `${c.name} (${c.apex})`, 12, 194, 700);
     ctx.fillText(`${c.name} (${c.apex})`, x, y); });
   KARTS.slice(0, 24).forEach((k, i) => drawKart(ctx, 682 + i * 24.5, 592, 30, k));
-  ctx.fillStyle = '#ffd166'; ctx.font = '800 14.5px system-ui'; ctx.textAlign = 'left';
-  wrap(ctx, CUPS.join(' · '), 668, 622, 580, 16);
+  ctx.fillStyle = '#ffd166'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'left';
+  wrap(ctx, CUPS.join(' · '), 668, 614, 580, 15);
   ctx.fillStyle = '#fff'; ctx.font = '900 19px system-ui'; ctx.textAlign = 'center';
   ctx.fillText('ENTER race · A atlas · L ledger — breadth you can select, not just read', W / 2, H - 24);
 }
@@ -101,15 +107,18 @@ export function drawFinish(ctx, W, H, state) {
     ctx.fillStyle = '#14151d'; ctx.font = '900 54px system-ui'; ctx.textAlign = 'center';
     ctx.fillText(n, x, y - 18); });
   const podium = result.podium;
-  drawKart(ctx, 330, 330, 215, podium[0].kart, { boost: true });
-  drawKart(ctx, 150, 412, 150, podium[1].kart);
-  drawKart(ctx, 510, 440, 140, podium[2].kart);
-  ctx.fillStyle = '#fff'; ctx.font = '900 24px system-ui'; ctx.textAlign = 'center';
-  ctx.fillText(podium[0].kart.driver, 330, 228);
-  ctx.font = '800 18px system-ui'; ctx.fillStyle = '#cdd3e0';
-  ctx.fillText(podium[1].kart.driver, 150, 322); ctx.fillText(podium[2].kart.driver, 510, 356);
+  drawKart(ctx, 330, 344, 178, podium[0].kart, { boost: true });
+  drawKart(ctx, 150, 424, 128, podium[1].kart);
+  drawKart(ctx, 510, 448, 120, podium[2].kart);
+  const namePill = (txt, cx, cy, size) => { fitFont(ctx, txt, size, 210);
+    const tw = ctx.measureText(txt).width;
+    ctx.fillStyle = 'rgba(10,12,24,.82)'; rr(ctx, cx - tw / 2 - 12, cy - size - 6, tw + 24, size + 14, 10); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(txt, cx, cy); };
+  namePill(podium[0].kart.driver, 330, 252, 24);
+  namePill(podium[1].kart.driver, 150, 344, 18);
+  namePill(podium[2].kart.driver, 510, 376, 18);
   // trophy
-  ctx.save(); ctx.translate(330, 150);
+  ctx.save(); ctx.translate(330, 128); ctx.scale(0.82, 0.82);
   const tg = ctx.createLinearGradient(-40, 0, 40, 0);
   tg.addColorStop(0, '#b8860b'); tg.addColorStop(0.5, '#ffe27a'); tg.addColorStop(1, '#b8860b');
   ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(-42, -46); ctx.lineTo(42, -46);

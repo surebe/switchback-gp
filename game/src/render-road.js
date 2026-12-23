@@ -92,7 +92,7 @@ export function renderRace(ctx, W, H, state) {
         seg.flipped ? 'SEGMENT FLIPPED' : 'SWITCHBACK GP', seg.flipped ? 'route redrawn — check the minimap' : 'every lap, the track rewires itself', seg.flipped);
     for (const r of rivals) if (r.segIndex === seg.index) {
       const sx = seg.p1.x + seg.p1.scale * r.x * 2100 * W / 2;
-      const sw = Math.max(10, seg.p1.w * 0.165);
+      const sw = Math.min(118, Math.max(10, seg.p1.w * 0.165));
       drawKart(ctx, sx, seg.p1.y - sw * 0.3, sw, r.kart, { lean: r.lean, boost: r.boost > 0, spin: r.spinAngle || 0 });
       if (sw > 78) { ctx.fillStyle = 'rgba(10,12,22,.78)'; const label = `${r.pos} · ${r.kart.driver}`;
         ctx.font = '800 15px system-ui'; const tw = ctx.measureText(label).width + 16;
@@ -102,15 +102,15 @@ export function renderRace(ctx, W, H, state) {
   }
   // player kart, big in the foreground
   const bounce = Math.sin(time * 22) * (player.speed > 0 ? 2.2 : 0.6);
-  const px = (state.fault ? 185 : W / 2) + player.steerVisual * 26, py = H - 118 + bounce;
+  const px = (state.fault ? 452 : W / 2) + player.steerVisual * 26, py = H - 132 + bounce;
   if (player.offroad && player.speed > 0) for (let i = 0; i < 14; i++) {
     ctx.fillStyle = 'rgba(190,160,110,.5)'; ctx.beginPath();
     ctx.arc(px + (Math.random() - 0.5) * 190, py + 52 + Math.random() * 26, 5 + Math.random() * 13, 0, 7); ctx.fill(); }
-  drawKart(ctx, px, py, 235, player.kart, { lean: player.lean, boost: player.boost > 0,
+  drawKart(ctx, px, py, 152, player.kart, { lean: player.lean, boost: player.boost > 0,
     shield: player.shield, drift: player.drifting, spin: player.spinAngle || 0 });
   ctx.fillStyle = 'rgba(10,12,22,.82)'; rr(ctx, px - 92, py + 58, 184, 26, 13); ctx.fill();
   ctx.fillStyle = '#ffd166'; ctx.font = '900 16px system-ui'; ctx.textAlign = 'center';
-  ctx.fillText(`YOU · ${player.kart.driver}`, px, py + 76);
+  ctx.fillText(`YOU · ${player.kart.driver}`, px, py + 62);
   if (config.weather.id >= 3) { ctx.strokeStyle = 'rgba(180,220,255,.5)'; ctx.lineWidth = 2;
     for (let i = 0; i < 90; i++) { const rx = (i * 149 + time * 620) % W, ry = (i * 211 + time * 900) % H;
       ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 7, ry + 20); ctx.stroke(); } }

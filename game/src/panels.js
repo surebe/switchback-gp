@@ -67,27 +67,27 @@ export function drawMinimap(ctx, W, state) {
   ctx.strokeStyle = '#14151d'; ctx.lineWidth = 2; ctx.stroke();
 }
 export function drawDecisionCard(ctx, W, H, fault, flippedNames) {
-  const w = 740, h = 212, x = (W - w) / 2 + 95, y = H - h - 36;
+  const w = 648, h = 196, x = W - w - 16, y = H - h - 40;
   ctx.fillStyle = 'rgba(10,12,24,.93)'; rr(ctx, x, y, w, h, 18); ctx.fill();
   ctx.strokeStyle = '#ff4757'; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = '#ff6b81'; ctx.font = '900 19px system-ui'; ctx.textAlign = 'center';
-  ctx.font = '900 16px system-ui'; ctx.fillText(`⚠ TRACK REWIRED — ${flippedNames}`, x + w / 2, y + 32);
+  fitFont(ctx, `⚠ TRACK REWIRED — ${flippedNames}`, 16, w - 32); ctx.fillText(`⚠ TRACK REWIRED — ${flippedNames}`, x + w / 2, y + 30);
   ctx.fillStyle = '#fff'; ctx.font = '900 30px system-ui';
-  ctx.fillText(fault.title, x + w / 2, y + 72);
-  fault.choices.forEach((c, i) => { const cw = (w - 48) / 3, cx = x + 16 + i * (cw + 8), cy = y + 92;
+  fitFont(ctx, fault.title, 30, w - 40); ctx.fillText(fault.title, x + w / 2, y + 68);
+  fault.choices.forEach((c, i) => { const cw = (w - 48) / 3, cx = x + 16 + i * (cw + 8), cy = y + 84;
     const cols = ['#c1121f', '#1d6a8a', '#2a9d5f'];
-    ctx.fillStyle = cols[i]; rr(ctx, cx, cy, cw, 100, 14); ctx.fill();
+    ctx.fillStyle = cols[i]; rr(ctx, cx, cy, cw, 92, 14); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + 30, cy + 32, 20, 0, 7); ctx.fill();
     ctx.fillStyle = cols[i]; ctx.font = '900 24px system-ui'; ctx.fillText(String(7 + i), cx + 30, cy + 41);
-    ctx.fillStyle = '#fff'; ctx.font = '900 20px system-ui'; ctx.textAlign = 'left';
-    wrap(ctx, c.label, cx + 60, cy + 28, cw - 70, 22);
+    ctx.fillStyle = '#fff'; ctx.font = '900 18px system-ui'; ctx.textAlign = 'left';
+    wrap(ctx, c.label, cx + 58, cy + 26, cw - 66, 20);
     ctx.fillStyle = '#ffe9a8'; ctx.font = '800 17px system-ui';
-    wrap(ctx, c.effect, cx + 16, cy + 72, cw - 30, 20);
+    wrap(ctx, c.effect, cx + 16, cy + 74, cw - 30, 20);
     ctx.textAlign = 'center'; });
   ctx.fillStyle = '#cdd3e0'; ctx.font = '700 15px system-ui';
   ctx.fillText('press 7 / 8 / 9 or click — your line changes time, tyres and items', x + w / 2, y + h - 8);
-  return fault.choices.map((c, i) => ({ x: x + 16 + i * ((w - 48) / 3 + 8), y: y + 92, w: (w - 48) / 3, h: 100 }));
+  return fault.choices.map((c, i) => ({ x: x + 16 + i * ((w - 48) / 3 + 8), y: y + 84, w: (w - 48) / 3, h: 92 }));
 }
 export function drawBanner(ctx, W, text, sub, color = '#ffd166') {
   ctx.fillStyle = 'rgba(10,12,24,.88)'; rr(ctx, W / 2 - 330, 108, 660, 76, 16); ctx.fill();
@@ -96,6 +96,10 @@ export function drawBanner(ctx, W, text, sub, color = '#ffd166') {
   ctx.fillText(text, W / 2, 146);
   ctx.fillStyle = color; ctx.font = '800 19px system-ui'; ctx.fillText(sub, W / 2, 172);
 }
+export function fitFont(ctx, text, size, maxW, weight = 900) {
+  let s = size; ctx.font = `${weight} ${s}px system-ui`;
+  while (ctx.measureText(text).width > maxW && s > 9) { s -= 0.5; ctx.font = `${weight} ${s}px system-ui`; }
+  return s; }
 export function wrap(ctx, text, x, y, maxW, lh) {
   const words = text.split(' '); let line = '', yy = y;
   for (const word of words) { const test = line ? line + ' ' + word : word;
